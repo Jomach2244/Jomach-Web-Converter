@@ -1,0 +1,6 @@
+{
+  "name": "Jomach App Studio",
+  "description": "Convert websites into Android, iOS, and Windows applications. Your Website. Your App. Your Platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

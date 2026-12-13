@@ -1,0 +1,608 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator grant record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account metadata and PII, readable only by owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"]
+        },
+        "emailVerified": {
+          "type": "boolean"
+        },
+        "companyName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "suspended"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "emailVerified", "status", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Website-to-application project owned by a single authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "websiteUrl": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 512,
+          "pattern": "^https?://.+"
+        },
+        "appName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "appDescription": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "packageIdentifier": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+        },
+        "primaryColor": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "secondaryColor": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "appIconUrl": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "splashScreenUrl": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "selectedPlatforms": {
+          "type": "array",
+          "description": "Up to 5 target build format identifiers."
+        },
+        "platformSettings": {
+          "type": "object",
+          "properties": {
+            "androidMinSdk": { "type": "number" },
+            "androidTargetSdk": { "type": "number" },
+            "androidNavigationBarColor": { "type": "string", "maxLength": 16 },
+            "iosDeploymentTarget": { "type": "string", "maxLength": 16 },
+            "iosOrientation": { "type": "string", "maxLength": 32 },
+            "windowsWindowWidth": { "type": "number" },
+            "windowsWindowHeight": { "type": "number" },
+            "windowsAutoUpdate": { "type": "boolean" },
+            "enableDeepLinks": { "type": "boolean" },
+            "enablePullToRefresh": { "type": "boolean" }
+          }
+        },
+        "inspectionStatus": {
+          "type": "string",
+          "enum": ["not_checked", "ssrf_verified_awaiting_phase2_crawler", "validation_failed"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "configured", "archived"]
+        },
+        "isSample": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "projectName",
+        "websiteUrl",
+        "appName",
+        "appDescription",
+        "version",
+        "packageIdentifier",
+        "primaryColor",
+        "secondaryColor",
+        "selectedPlatforms",
+        "platformSettings",
+        "inspectionStatus",
+        "status",
+        "isSample",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BuildJob": {
+      "title": "BuildJob",
+      "description": "Application build job record tied to a user and project.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetPlatform": {
+          "type": "string",
+          "enum": ["android", "ios", "windows"]
+        },
+        "buildFormat": {
+          "type": "string",
+          "enum": ["apk", "aab", "ipa", "exe_installer", "exe_portable"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "queued", "preparing", "building", "signing", "completed", "failed", "cancelled"]
+        },
+        "progress": {
+          "type": "number"
+        },
+        "logs": {
+          "type": "array"
+        },
+        "errorDetails": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "adapterType": {
+          "type": "string",
+          "enum": ["development_adapter", "github_actions", "dedicated_worker", "worker_android", "worker_ios", "worker_windows"]
+        },
+        "externalRunId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "externalRunUrl": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "artifactDownloadUrl": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "projectId",
+        "targetPlatform",
+        "buildFormat",
+        "status",
+        "progress",
+        "logs",
+        "errorDetails",
+        "adapterType",
+        "artifactDownloadUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SubscriptionPlan": {
+      "title": "SubscriptionPlan",
+      "description": "Admin-configurable subscription plan definition.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["free", "pro", "business"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "monthlyPriceNgn": {
+          "type": "number"
+        },
+        "maxActiveProjects": {
+          "type": "number"
+        },
+        "monthlyAndroidBuilds": {
+          "type": "number"
+        },
+        "iosBuildCreditsIncluded": {
+          "type": "number"
+        },
+        "windowsBuildCreditsIncluded": {
+          "type": "number"
+        },
+        "allowedFormats": {
+          "type": "array"
+        },
+        "allowCustomBranding": {
+          "type": "boolean"
+        },
+        "priorityQueue": {
+          "type": "boolean"
+        },
+        "teamCollaboration": {
+          "type": "boolean"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "tagline",
+        "monthlyPriceNgn",
+        "maxActiveProjects",
+        "monthlyAndroidBuilds",
+        "iosBuildCreditsIncluded",
+        "windowsBuildCreditsIncluded",
+        "allowedFormats",
+        "allowCustomBranding",
+        "priorityQueue",
+        "teamCollaboration",
+        "isActive",
+        "updatedAt"
+      ]
+    },
+    "UserSubscription": {
+      "title": "UserSubscription",
+      "description": "User active subscription entitlement document.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "planId": {
+          "type": "string",
+          "enum": ["free", "pro", "business"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "past_due", "cancelled"]
+        },
+        "billingProvider": {
+          "type": "string",
+          "enum": ["none", "paystack", "admin_grant"]
+        },
+        "paystackCustomerCode": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "currentPeriodStart": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "currentPeriodEnd": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "planId", "status", "billingProvider", "updatedAt"]
+    },
+    "BuildCreditBalance": {
+      "title": "BuildCreditBalance",
+      "description": "User monthly Android build allowance and separate iOS/Windows credits.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "monthlyAndroidRemaining": { "type": "number" },
+        "monthlyAndroidLimit": { "type": "number" },
+        "iosCredits": { "type": "number" },
+        "windowsCredits": { "type": "number" },
+        "cycleResetAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "monthlyAndroidRemaining",
+        "monthlyAndroidLimit",
+        "iosCredits",
+        "windowsCredits",
+        "updatedAt"
+      ]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Payment transaction record prepared for Paystack webhook verification.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "planId": {
+          "type": "string",
+          "enum": ["free", "pro", "business"]
+        },
+        "amountNgn": { "type": "number" },
+        "currency": { "type": "string", "enum": ["NGN"] },
+        "provider": { "type": "string", "enum": ["paystack", "manual_admin"] },
+        "reference": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending_checkout", "verified", "failed", "refunded"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "planId", "amountNgn", "currency", "provider", "reference", "status", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User-scoped system or build notification.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "category": { "type": "string", "enum": ["account", "build", "billing", "system"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "message", "category", "read", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer support inquiry owned by a user and managed by admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userEmail": { "type": "string", "format": "email", "maxLength": 254 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 150 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "priority": { "type": "string", "enum": ["low", "normal", "high"] },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] },
+        "adminResponse": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userEmail", "subject", "message", "priority", "status", "adminResponse", "createdAt", "updatedAt"]
+    },
+    "AdminSettings": {
+      "title": "AdminSettings",
+      "description": "Platform-wide configuration editable strictly by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "androidEnabled": { "type": "boolean" },
+        "iosEnabled": { "type": "boolean" },
+        "windowsEnabled": { "type": "boolean" },
+        "maintenanceMode": { "type": "boolean" },
+        "paystackConfigured": { "type": "boolean" },
+        "defaultWorkerRegion": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "androidEnabled", "iosEnabled", "windowsEnabled", "maintenanceMode", "paystackConfigured", "defaultWorkerRegion", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable operational and administrative audit log record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetCollection": { "type": "string", "maxLength": 64 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorId", "actorEmail", "action", "targetCollection", "targetId", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator access records."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles isolated to owner and admins."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Website-to-app projects owned by users."
+    },
+    "/builds/{buildId}": {
+      "schema": { "$ref": "#/entities/BuildJob" },
+      "description": "Build job execution logs and states."
+    },
+    "/plans/{planId}": {
+      "schema": { "$ref": "#/entities/SubscriptionPlan" },
+      "description": "Subscription tier configurations."
+    },
+    "/subscriptions/{userId}": {
+      "schema": { "$ref": "#/entities/UserSubscription" },
+      "description": "Active subscription records per user."
+    },
+    "/buildCredits/{userId}": {
+      "schema": { "$ref": "#/entities/BuildCreditBalance" },
+      "description": "Build credit balances per user."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Payment checkout and verification records."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User notifications."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "User support tickets and admin replies."
+    },
+    "/adminSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/AdminSettings" },
+      "description": "Admin-only platform operational settings."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable security and system audit log records."
+    }
+  }
+}
