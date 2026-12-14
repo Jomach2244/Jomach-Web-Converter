@@ -13,7 +13,7 @@ export interface WorkerConnectionStatus {
 function getGithubConfig() {
   const token = process.env.GITHUB_BUILD_TOKEN?.trim() || '';
   const repo = process.env.GITHUB_BUILD_REPO?.trim() || '';
-  const workflow = process.env.GITHUB_BUILD_WORKFLOW?.trim() || 'jomach-build.yml';
+  const workflow = process.env.GITHUB_BUILD_WORKFLOW?.trim() || 'jomach-android-apk.yml';
   const ref = process.env.GITHUB_BUILD_REF?.trim() || 'main';
   return { token, repo, workflow, ref };
 }
