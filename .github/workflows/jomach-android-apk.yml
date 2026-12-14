@@ -1,0 +1,134 @@
+name: Jomach Android APK Builder
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: "Unique Jomach build ID"
+        required: true
+        type: string
+      app_name:
+        description: "Application display name"
+        required: true
+        type: string
+      package_id:
+        description: "Android application ID, e.g. com.example.myapp"
+        required: true
+        type: string
+      website_url:
+        description: "Website URL (HTTPS required)"
+        required: true
+        type: string
+      version:
+        description: "Application version"
+        required: true
+        default: "1.0.0"
+        type: string
+      primary_color:
+        description: "Primary hex color"
+        required: false
+        default: "#2563EB"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jomach-android-${{ inputs.build_id }}
+  cancel-in-progress: false
+
+jobs:
+  build-android-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Validate build inputs
+        shell: bash
+        env:
+          BUILD_ID: ${{ inputs.build_id }}
+          APP_NAME: ${{ inputs.app_name }}
+          PACKAGE_ID: ${{ inputs.package_id }}
+          WEBSITE_URL: ${{ inputs.website_url }}
+          APP_VERSION: ${{ inputs.version }}
+          PRIMARY_COLOR: ${{ inputs.primary_color }}
+        run: |
+          node <<'NODE'
+          const env = process.env;
+          const fail = (message) => { console.error(message); process.exit(1); };
+          if (!/^[A-Za-z0-9_-]{1,80}$/.test(env.BUILD_ID || '')) fail('Invalid build ID.');
+          if (!env.APP_NAME || env.APP_NAME.length > 40 || /[\u0000-\u001f]/.test(env.APP_NAME)) fail('App name must be 1–40 characters and contain no control characters.');
+          if (!/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*){1,5}$/.test(env.PACKAGE_ID || '')) fail('Invalid Android application ID.');
+          if (!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(env.APP_VERSION || '')) fail('Version must use semantic version format, e.g. 1.0.0.');
+          if (!/^#[0-9A-Fa-f]{6}$/.test(env.PRIMARY_COLOR || '')) fail('Primary color must be a six-digit hex color.');
+          let url;
+          try { url = new URL(env.WEBSITE_URL); } catch { fail('Website URL is invalid.'); }
+          if (url.protocol !== 'https:' || url.username || url.password) fail('Website URL must use HTTPS and must not contain credentials.');
+          const host = url.hostname.toLowerCase();
+          if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal') || /^\d+(?:\.\d+){3}$/.test(host) || host === '[::1]') fail('Use a public HTTPS website hostname, not localhost or a raw IP address.');
+          NODE
+
+      - name: Create Capacitor project
+        shell: bash
+        env:
+          BUILD_ID: ${{ inputs.build_id }}
+          APP_NAME: ${{ inputs.app_name }}
+          PACKAGE_ID: ${{ inputs.package_id }}
+          WEBSITE_URL: ${{ inputs.website_url }}
+          APP_VERSION: ${{ inputs.version }}
+          PRIMARY_COLOR: ${{ inputs.primary_color }}
+        run: |
+          mkdir -p app/www
+          cd app
+          npm init -y
+          npm install --no-audit --no-fund @capacitor/core@7 @capacitor/android@7
+          npm install --save-dev --no-audit --no-fund @capacitor/cli@7
+          node <<'NODE'
+          const fs = require('node:fs');
+          const env = process.env;
+          fs.writeFileSync('capacitor.config.json', JSON.stringify({
+            appId: env.PACKAGE_ID,
+            appName: env.APP_NAME,
+            webDir: 'www',
+            server: { url: env.WEBSITE_URL, cleartext: false },
+            android: { backgroundColor: env.PRIMARY_COLOR }
+          }, null, 2));
+          fs.writeFileSync('www/index.html', '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>App loading</title></head><body><p>Opening your website…</p></body></html>');
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          pkg.version = env.APP_VERSION;
+          fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));
+          NODE
+          npx cap add android
+          npx cap sync android
+
+      - name: Compile debug APK
+        shell: bash
+        run: |
+          cd app/android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          mkdir -p ../../artifacts
+          cp app/build/outputs/apk/debug/app-debug.apk "../../artifacts/${{ inputs.build_id }}.apk"
+          test -s "../../artifacts/${{ inputs.build_id }}.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jomach-${{ inputs.build_id }}-apk
+          path: artifacts/*.apk
+          if-no-files-found: error
+          retention-days: 7
