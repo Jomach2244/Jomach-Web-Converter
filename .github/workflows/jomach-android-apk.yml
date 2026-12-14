@@ -7,6 +7,27 @@ on:
         description: "Unique Jomach build ID"
         required: true
         type: string
+      project_name:
+        description: "Jomach project name (accepted for backend compatibility)"
+        required: false
+        type: string
+      build_format:
+        description: "Android output format"
+        required: true
+        default: "apk"
+        type: choice
+        options:
+          - apk
+      windows_width:
+        description: "Compatibility input (unused by Android builds)"
+        required: false
+        default: "1280"
+        type: string
+      windows_height:
+        description: "Compatibility input (unused by Android builds)"
+        required: false
+        default: "800"
+        type: string
       app_name:
         description: "Application display name"
         required: true
