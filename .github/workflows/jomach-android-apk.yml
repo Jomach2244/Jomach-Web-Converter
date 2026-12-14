@@ -138,13 +138,15 @@ jobs:
 
       - name: Compile debug APK
         shell: bash
+        env:
+          BUILD_ID: ${{ inputs.build_id }}
         run: |
           cd app/android
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
           mkdir -p ../../artifacts
-          cp app/build/outputs/apk/debug/app-debug.apk "../../artifacts/${{ inputs.build_id }}.apk"
-          test -s "../../artifacts/${{ inputs.build_id }}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "../../artifacts/${BUILD_ID}.apk"
+          test -s "../../artifacts/${BUILD_ID}.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
